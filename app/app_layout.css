@@ -1,0 +1,67 @@
+:root {
+  --sidebar-w: 120px;
+}  
+
+.app_shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto; /* header | content | footer */
+}
+
+/* ===== 2 / 3 / 4 ===== */
+
+
+.app_row{
+  display:grid;
+  grid-template-columns: var(--sidebar-w) minmax(0,1fr) var(--sidebar-w);
+  gap: 0;
+  padding: 0;
+  min-height: 0;
+}
+
+
+/* Left / Right */
+.app_left,
+.app_right {
+  background: rgb(var(--color-bg));
+  min-height: 0;
+}
+
+/* Main */
+.app_main {
+  background: rgb(var(--color-bg));
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* nur Body scrollt */
+.app_mainScroll {
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Footer */
+.app_footer {
+  background: rgb(var(--color-bg));
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1024px) {
+  .app_row {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .app_right {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .app_row {
+    grid-template-columns: 1fr;
+  }
+
+  .app_left {
+    display: none;
+  }
+}

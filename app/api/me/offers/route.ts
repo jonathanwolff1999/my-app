@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   const now = new Date();
 
   const where: any = {
-    authorId: userId,
+    userId: userId,
   };
 
   // "active" = Startdatum liegt in der Zukunft

@@ -4,18 +4,18 @@ import SeparatorOr from "./separator_or";
 export default function StepEmail(props: {
   email: string;
   setEmail: (v: string) => void;
-  emailTouched: boolean;
   setEmailTouched: (v: boolean) => void;
   emailError: string;
   onContinue: () => void;
   onGoRegister: () => void;
   onGoogle: () => void;
   onApple: () => void;
+  loading?: boolean;
 }) {
   const {
     email,
     setEmail,
-    emailTouched,
+    loading,
     setEmailTouched,
     emailError,
     onContinue,
@@ -47,9 +47,13 @@ export default function StepEmail(props: {
         {emailError && <div className="ld__error">{emailError}</div>}
       </div>
 
-      <button className="ld__primaryBtn" type="submit">
-        Weiter
-      </button>
+<button
+  type="submit"
+  className="ld__primaryBtn"
+  disabled={loading}
+>
+  {loading ? "Prüfe…" : "Weiter"}
+</button>
 
       {/* ROT: Separator */}
       <SeparatorOr />

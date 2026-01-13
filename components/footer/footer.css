@@ -1,0 +1,100 @@
+/* Footer nutzt globals.css vars: --color-bg, --color-border, --color-text, --color-text-muted, --color-bg-muted, --color-accent */
+
+.footer {
+  width: 100%;
+  background: rgb(var(--color-bg));
+  border-top: 1px solid rgb(var(--color-border));
+}
+
+.footer__inner {
+  min-height: 84px;
+  display: flex;
+  align-items: flex-end; /* unten "ankern" */
+  justify-content: space-between;
+  padding: 18px 24px;
+  gap: 18px;
+}
+
+/* ✅ Legal links untereinander */
+.footer__legal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.footer__link {
+  color: rgb(var(--color-text));
+  opacity: 0.72;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  letter-spacing: -0.1px;
+  line-height: 1.2;
+}
+
+.footer__link:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footer__social {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* ✅ Social buttons (Accent) */
+.footer__socialBtn {
+  --accent: rgb(var(--color-accent, var(--color-primary)));
+
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--accent);
+  background: rgb(var(--color-bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+
+  transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.footer__socialBtn:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--accent) 12%, rgb(var(--color-bg)));
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.footer__icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+/* ===================== MOBILE ===================== */
+@media (max-width: 640px) {
+  .footer__inner {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .footer__legal {
+    gap: 10px;
+  }
+
+  .footer__social {
+    justify-content: flex-start; /* unter legal links starten */
+    padding-top: 6px;
+  }
+
+  .footer__socialBtn {
+    width: 38px;
+    height: 38px;
+  }
+}

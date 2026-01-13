@@ -1,4 +1,5 @@
 import OffersRail from "@/components/content/OffersRail";
+import Footer from "@/components/footer/footer";
 
 export default function HomePage() {
   return (
@@ -17,6 +18,8 @@ export default function HomePage() {
         }}
       >
         <OffersRail />
+         
+<OffersRail /><OffersRail /><OffersRail /><OffersRail /><OffersRail />
       </div>
     </main>
   );
