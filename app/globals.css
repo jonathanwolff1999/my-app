@@ -1,0 +1,46 @@
+:root {
+
+  --color-text: 64 61 57;
+  --color-text-muted: 64 61 57 / 0.7;
+
+  --color-main: 236 122 28;           /* Hex: #ec7a1c */
+  --color-border: 68 68 59 / 0.15;    /* Hex: #44443b */
+  --color-content-bg: 230 228 224 ;   /* Hex: #e6e4e0 */
+  --color-text_primary: 68 68 59;     /* Hex: #44443b */
+  --color-accent: 155 128 110;        /* Hex: #9b806e */
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: rgb(var(--color-bg));
+  color: rgb(var(--color-text));
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial,
+    "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+
+
+.kv{
+  border: 1px solid rgba(64,61,57,0.20);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.70);
+  padding: 12px;
+  margin-top: 10px;
+}
+.kvLabel{
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(64,61,57,0.60);
+}
+.kvValue{
+  margin-top: 6px;
+  font-size: 14px;
+  color: #403d39;
+}

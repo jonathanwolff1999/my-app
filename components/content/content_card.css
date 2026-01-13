@@ -1,0 +1,203 @@
+/* ContentCard – nutzt eure globalen Variablen in app/globals.css
+   Erwartete Variablen (Beispiele):
+   --bg, --fg, --muted, --border, --shadow, --brand, --radius
+*/
+
+.ccard {
+  width: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: 1px solid var(--border, rgba(64, 61, 57, 0.25));
+  border-radius: var(--radius, 18px);
+  background: var(--card, rgba(255, 255, 255, 0.86));
+box-shadow:
+  0 8px 20px rgba(0, 0, 0, 0.08),
+  0 2px 6px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+  color: inherit;
+  text-decoration: none;
+
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 2;
+}
+
+.ccard:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.10),
+    0 6px 14px rgba(0, 0, 0, 0.05);
+  border-color: var(--borderHover, rgba(64, 61, 57, 0.35));
+}
+
+.ccard:active {
+  transform: translateY(0px);
+}
+
+.ccard:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus, rgba(64, 61, 57, 0.18)),
+    var(--shadowHover, 0 22px 60px rgba(0, 0, 0, 0.16));
+}
+
+.ccard[data-compact="true"] .ccard__body {
+  padding: 12px 14px 14px 14px;
+}
+
+.ccard__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: rgba(0, 0, 0, 0.05);
+  overflow: hidden; /* wichtig für zoom */
+}
+
+.ccard__img {
+  object-fit: cover;
+  transform: scale(1);
+  transition: transform 180ms ease;
+}
+
+/* nur Hover auf Desktop */
+@media (hover: hover) and (pointer: fine) {
+  .ccard:hover .ccard__img {
+    transform: scale(1.04);
+  }
+}
+
+.ccard__img {
+  object-fit: cover;
+}
+
+.ccard__imgPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(
+    135deg,
+    rgba(204, 197, 185, 0.45),
+    rgba(255, 255, 255, 0.65)
+  );
+}
+
+.ccard__imgIcon {
+  font-size: 28px;
+  opacity: 0.7;
+}
+
+.ccard__badges {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 24px);
+}
+
+.ccard__badge {
+  font-size: 12px;
+  line-height: 1;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(64, 61, 57, 0.22);
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+
+.ccard__badge[data-tone="good"] {
+  border-color: rgba(87, 121, 1, 0.35);
+  color: rgba(87, 121, 1, 0.95);
+}
+
+.ccard__badge[data-tone="warn"] {
+  border-color: rgba(210, 120, 25, 0.35);
+  color: rgba(210, 120, 25, 0.95);
+}
+
+.ccard__body {
+  padding: 14px 16px 16px 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.ccard__head {
+  display: grid;
+  gap: 4px;
+}
+
+.ccard__titleRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ccard__title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--fg, #403d39);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ccard__chev {
+  font-size: 20px;
+  opacity: 0.5;
+  transform: translateY(-1px);
+}
+
+.ccard__subtitle {
+  font-size: 13px;
+  color: var(--muted, rgba(64, 61, 57, 0.72));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ccard__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted, rgba(64, 61, 57, 0.72));
+}
+
+.ccard__metaLeft,
+.ccard__metaRight {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ccard__priceRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ccard__price {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--fg, #403d39);
+}
+
+.ccard__priceHint {
+  font-size: 12px;
+  color: var(--muted, rgba(64, 61, 57, 0.72));
+}
+
+.ccard__footer {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted, rgba(64, 61, 57, 0.72));
+}

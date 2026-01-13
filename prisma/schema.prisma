@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+  lastSeenAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  avatarUrl    String?
+  birthDate    DateTime
+  newsletter   Boolean  @default(false)
+
+  // Relations
+  paymentInfo PaymentInfo?
+  offers      Offer[]
+  sessions    Session[] // <-- DAS hinzufügen
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PaymentInfo {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  paypalEmail   String?
+  iban          String?
+  accountHolder String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Offer {
+  id          String    @id @default(cuid())
+  title       String
+  subtitle    String?
+  imageSrc    String?
+  destination String?
+  startDate   DateTime?
+  endDate     DateTime?
+  adults      Int?
+  children    Int?
+  infants     Int?
+
+  priceCents Int
+  currency   String @default("EUR")
+
+  badges Json?
+
+  //  Ownership
+  userId String?
+  author   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([destination])
+  @@index([priceCents])
+  @@index([startDate])
+  @@index([userId])
+}

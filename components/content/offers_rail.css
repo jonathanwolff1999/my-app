@@ -1,0 +1,264 @@
+.rail {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+  padding: 4px 2px;
+}
+
+/* Head */
+.rail__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rail__titleWrap {
+  display: grid;
+  gap: 4px;
+}
+
+.rail__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--fg, #403d39);
+}
+
+.rail__sub {
+  font-size: 12px;
+  color: var(--muted, rgba(64, 61, 57, 0.72));
+}
+
+.rail__actions {
+  display: flex;
+  gap: 8px;
+  position: relative;
+  z-index: 5;
+}
+
+.rail__btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(64, 61, 57, 0.25));
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--fg, #403d39);
+  display: grid;
+  place-items: center;
+  transition: transform 120ms ease, box-shadow 120ms ease,
+    border-color 120ms ease;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+}
+
+.rail__btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(64, 61, 57, 0.35);
+}
+
+.rail__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Scroller / Grid columns */
+.rail__scroller {
+  --gap: 14px;
+  --peek: 56px;
+  --col: calc((100% - (3 * var(--gap)) - var(--peek)) / 4);
+
+  grid-auto-columns: max(var(--col), 280px);
+  display: grid;
+  grid-auto-flow: column;
+  gap: var(--gap);
+
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 0px;
+
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 2px;
+  -webkit-overflow-scrolling: touch;
+
+  cursor: grab;
+  user-select: none;
+
+  /* nicer: scrollbar verstecken */
+  scrollbar-width: none;
+}
+.rail__scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.rail__scroller > * {
+  scroll-snap-align: start;
+}
+
+.rail__scroller.isDragging {
+  cursor: grabbing;
+}
+.rail__scroller.isDragging .ccard__img {
+  transform: scale(1) !important;
+}
+.rail__scroller .ccard {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07), 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.rail__scrollerWrap {
+  position: relative;
+}
+
+/* dezente Fade-Kanten statt Shadow, zeigt "geht weiter" */
+.rail__scrollerWrap::before {
+  display: none;
+}
+/* Default: kein Fade */
+.rail__scrollerWrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 18px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 140ms ease;
+  background: linear-gradient(
+    270deg,
+    var(--content-bg, #fff),
+    rgba(255, 255, 255, 0)
+  );
+}
+
+/* Fade AN, solange rechts noch Content kommt */
+.rail__scrollerWrap.hasMoreRight::after {
+  opacity: 1;
+}
+
+.rail__scrollerWrap.isAtStart::after {
+  opacity: 1;
+}
+
+/* Empty */
+.rail__empty {
+  padding: 18px;
+  border: 1px dashed rgba(64, 61, 57, 0.25);
+  border-radius: var(--radius, 18px);
+  color: var(--muted, rgba(64, 61, 57, 0.72));
+}
+
+/* Skeleton Card (gleiche “Card-Feeling”) */
+.railSkel {
+  border: 1px solid var(--border, rgba(64, 61, 57, 0.25));
+  border-radius: var(--radius, 18px);
+  background: rgba(255, 255, 255, 0.86);
+  overflow: hidden;
+  box-shadow: var(--shadow, 0 16px 40px rgba(0, 0, 0, 0.12));
+}
+
+.railSkel__img {
+  aspect-ratio: 16 / 9;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.railSkel__body {
+  padding: 14px 16px 16px 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.railSkel__line {
+  height: 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.06);
+}
+.railSkel__line--short {
+  width: 70%;
+}
+
+.railSkel__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.railSkel__pill {
+  height: 10px;
+  width: 44%;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+}
+.railSkel__pill--short {
+  width: 28%;
+}
+
+.railSkel__price {
+  height: 16px;
+  width: 45%;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Shimmer */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  animation: shimmer 1.1s infinite;
+}
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Responsive: auf kleineren Screens weniger Columns + weniger peek */
+@media (max-width: 1024px) {
+  .rail__scroller {
+    --peek: 70px;
+    --col: calc((100% - (1 * var(--gap)) - var(--peek)) / 2);
+  }
+}
+
+@media (max-width: 640px) {
+  .rail__scroller {
+    --peek: 60px;
+    --col: calc((100% - var(--peek)) / 1);
+  }
+}
+/* Wichtig für Touch + verhindert, dass Browser horizontal "mitmacht" */
+.rail__scroller {
+  touch-action: pan-y;
+}
+
+/* Karten fühlen sich jetzt wie "ziehbar" an */
+.rail__scroller .ccard {
+  cursor: grab;
+}
+
+.rail__scroller.isDragging .ccard {
+  cursor: grabbing;
+}
+
+/* verhindert Text-Markierung beim Ziehen */
+.rail__scroller,
+.rail__scroller * {
+  user-select: none;
+}

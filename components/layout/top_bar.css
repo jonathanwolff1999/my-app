@@ -1,0 +1,87 @@
+/* uses globals.css variables:
+   --color-primary, --color-border, --color-bg-muted, --color-topbar-fg (optional)
+*/
+
+.top_bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  background: rgb(var(--color-accent));
+  border-bottom: 1px solid rgb(var(--color-border));
+}
+
+.top_bar__inner {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  /* pushes content outward on desktop too */
+  padding: 0 24px;
+}
+
+.top_bar__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.top_bar__logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.top_bar__brand {
+  color: rgb(255 255 255);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.top_bar__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.top_bar__slot {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Slot, der nur als Placeholder dient (ohne Icon) */
+.top_bar__slot--empty {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Icon Button im Slot */
+.top_bar__iconBtn{
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.18);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.top_bar__iconBtn:hover{
+  background: rgba(255,255,255,0.26);
+}
+
+.top_bar__center {
+  flex: 1;
+}
+
