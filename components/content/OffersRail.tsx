@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ContentCard, { ContentCardBadge } from "./content_card";
 import "./offers_rail.css";
 
-type Offer = {
+export type Offer = {
   id: string;
   title: string;
   subtitle: string | null;
@@ -37,13 +37,44 @@ function SkeletonCard() {
   );
 }
 
-export default function OffersRail() {
-  const [offers, setOffers] = useState<Offer[]>([]);
-  const [loading, setLoading] = useState(true);
+type Props = {
+  title?: string;
+  subtitle?: string;
+
+  /** Wenn du filtered results hast: hier rein */
+  items?: Offer[];
+
+  /** Wenn du extern lädst */
+  loading?: boolean;
+
+  /** Optional: falls du trotzdem intern fetchen willst (default bleibt /api/offers) */
+  fetchUrl?: string;
+
+  emptyText?: string;
+  skeletonCount?: number;
+};
+
+export default function OffersRail({
+  title = "Empfehlungen",
+  subtitle = "Zieh nach rechts oder nutze die Pfeile",
+
+  items,
+  loading: loadingProp,
+  fetchUrl = "/api/offers",
+
+  emptyText = "Keine Offers gefunden.",
+  skeletonCount = 8,
+}: Props) {
+  // internal fallback state (nur wenn items nicht als props kommen)
+  const [internalOffers, setInternalOffers] = useState<Offer[]>([]);
+  const [internalLoading, setInternalLoading] = useState(true);
+
+  const offers = items ?? internalOffers;
+  const loading = loadingProp ?? (items ? false : internalLoading);
 
   const scrollerRef = useRef<HTMLDivElement | null>(null);
 
-  // Drag-to-scroll state
+  // Drag-to-scroll state (dein bestehender Code bleibt)
   const drag = useRef({
     isDown: false,
     moved: false,
@@ -53,14 +84,31 @@ export default function OffersRail() {
     pointerId: 0 as number | null,
   });
 
-  const skeletonCount = 8;
-
+  // ✅ Nur fetchen, wenn keine items per props übergeben werden
   useEffect(() => {
-    fetch("/api/offers")
+    if (items) return;
+
+    setInternalLoading(true);
+    fetch(fetchUrl)
       .then((r) => r.json())
-      .then((data) => setOffers(Array.isArray(data) ? data : []))
-      .finally(() => setLoading(false));
-  }, []);
+      .then((data) => setInternalOffers(Array.isArray(data) ? data : []))
+      .finally(() => setInternalLoading(false));
+  }, [fetchUrl, items]);
+
+  const canScroll = useMemo(() => {
+    const el = scrollerRef.current;
+    if (!el) return false;
+    return el.scrollWidth > el.clientWidth + 2;
+  }, [offers, loading]);
+
+  const [hasMoreRight, setHasMoreRight] = useState(false);
+
+  function updateEdges() {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const maxScrollLeft = el.scrollWidth - el.clientWidth;
+    setHasMoreRight(el.scrollLeft < maxScrollLeft - 2);
+  }
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -78,31 +126,10 @@ export default function OffersRail() {
     };
   }, [offers.length, loading]);
 
-  const canScroll = useMemo(() => {
-    const el = scrollerRef.current;
-    if (!el) return false;
-    return el.scrollWidth > el.clientWidth + 2;
-  }, [offers, loading]);
-
-  const [isAtStart, setIsAtStart] = useState(true);
-
-  const [hasMoreRight, setHasMoreRight] = useState(false);
-
-  function updateEdges() {
-    const el = scrollerRef.current;
-    if (!el) return;
-
-    const maxScrollLeft = el.scrollWidth - el.clientWidth;
-    // Toleranz wegen fractional pixels
-    setHasMoreRight(el.scrollLeft < maxScrollLeft - 2);
-  }
-
   function getStepPx() {
     const el = scrollerRef.current;
     if (!el) return 320;
-    // Card width ist grid-auto-columns -> wir nehmen clientWidth/4 als Näherung
     return Math.max(260, Math.floor(el.clientWidth / 4));
-    // bewusst robust (kein layout-gebundenes Messen nötig)
   }
 
   function scrollByDir(dir: -1 | 1) {
@@ -111,90 +138,77 @@ export default function OffersRail() {
     el.scrollBy({ left: dir * getStepPx() * 2, behavior: "smooth" });
   }
 
-  const DRAG_THRESHOLD = 8; // höher = weniger "zufällig moved"
+  const DRAG_THRESHOLD = 8;
 
-function onPointerDownCapture(e: React.PointerEvent) {
-  const el = scrollerRef.current;
-  if (!el) return;
+  function onPointerDownCapture(e: React.PointerEvent) {
+    const el = scrollerRef.current;
+    if (!el) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
 
-  if (e.pointerType === "mouse" && e.button !== 0) return;
-
-  drag.current.isDown = true;
-  drag.current.moved = false;
-  drag.current.startX = e.clientX;
-  drag.current.startY = e.clientY;
-  drag.current.startScrollLeft = el.scrollLeft;
-  drag.current.pointerId = e.pointerId;
-
-  // WICHTIG: hier KEIN setPointerCapture!
-  // sonst kommen Klicks nie bei der Card an.
-}
-
-function onPointerMoveCapture(e: React.PointerEvent) {
-  const el = scrollerRef.current;
-  if (!el) return;
-  if (!drag.current.isDown) return;
-
-  const dx = e.clientX - drag.current.startX;
-  const dy = e.clientY - drag.current.startY;
-
-  // Drag startet erst, wenn wirklich horizontal gezogen wird
-  if (!drag.current.moved) {
-    const isHorizontalDrag =
-      Math.abs(dx) > DRAG_THRESHOLD && Math.abs(dx) > Math.abs(dy);
-
-    if (!isHorizontalDrag) return;
-
-    drag.current.moved = true;
-
-    // JETZT erst Pointer capture aktivieren
-    el.setPointerCapture(e.pointerId);
-    el.classList.add("isDragging");
-  }
-
-  el.scrollLeft = drag.current.startScrollLeft - dx;
-  e.preventDefault();
-}
-
-function endDragCapture(e: React.PointerEvent) {
-  const el = scrollerRef.current;
-  if (!el) return;
-
-  drag.current.isDown = false;
-
-  if (drag.current.moved && drag.current.pointerId != null) {
-    try {
-      el.releasePointerCapture(drag.current.pointerId);
-    } catch {}
-  }
-
-  drag.current.pointerId = null;
-  el.classList.remove("isDragging");
-
-  // moved zurücksetzen (damit danach Click wieder normal geht)
-  setTimeout(() => {
+    drag.current.isDown = true;
     drag.current.moved = false;
-  }, 0);
-}
-
-function onClickCapture(e: React.MouseEvent) {
-  // Nur wenn wirklich gedragt wurde blocken – sonst Links erlauben
-  if (drag.current.moved) {
-    e.preventDefault();
-    e.stopPropagation();
+    drag.current.startX = e.clientX;
+    drag.current.startY = e.clientY;
+    drag.current.startScrollLeft = el.scrollLeft;
+    drag.current.pointerId = e.pointerId;
   }
-}
-  
 
+  function onPointerMoveCapture(e: React.PointerEvent) {
+    const el = scrollerRef.current;
+    if (!el) return;
+    if (!drag.current.isDown) return;
+
+    const dx = e.clientX - drag.current.startX;
+    const dy = e.clientY - drag.current.startY;
+
+    if (!drag.current.moved) {
+      const isHorizontalDrag =
+        Math.abs(dx) > DRAG_THRESHOLD && Math.abs(dx) > Math.abs(dy);
+
+      if (!isHorizontalDrag) return;
+
+      drag.current.moved = true;
+      el.setPointerCapture(e.pointerId);
+      el.classList.add("isDragging");
+    }
+
+    el.scrollLeft = drag.current.startScrollLeft - dx;
+    e.preventDefault();
+  }
+
+  function endDragCapture(e: React.PointerEvent) {
+    const el = scrollerRef.current;
+    if (!el) return;
+
+    drag.current.isDown = false;
+
+    if (drag.current.moved && drag.current.pointerId != null) {
+      try {
+        el.releasePointerCapture(drag.current.pointerId);
+      } catch {}
+    }
+
+    drag.current.pointerId = null;
+    el.classList.remove("isDragging");
+
+    setTimeout(() => {
+      drag.current.moved = false;
+    }, 0);
+  }
+
+  function onClickCapture(e: React.MouseEvent) {
+    if (drag.current.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
 
   return (
     <section className="rail">
       <div className="rail__head">
         <div className="rail__titleWrap">
-          <h2 className="rail__title">Empfehlungen</h2>
-          <div className="rail__sub">
-            Zieh nach rechts oder nutze die Pfeile
-          </div>
+          <h2 className="rail__title">{title}</h2>
+          <div className="rail__sub">{subtitle}</div>
         </div>
 
         <div className="rail__actions">
@@ -218,9 +232,8 @@ function onClickCapture(e: React.MouseEvent) {
           </button>
         </div>
       </div>
-      <div
-        className={`rail__scrollerWrap ${hasMoreRight ? "hasMoreRight" : ""}`}
-      >
+
+      <div className={`rail__scrollerWrap ${hasMoreRight ? "hasMoreRight" : ""}`}>
         <div
           ref={scrollerRef}
           className="rail__scroller"
@@ -237,7 +250,7 @@ function onClickCapture(e: React.MouseEvent) {
               <SkeletonCard key={`sk-${i}`} />
             ))
           ) : offers.length === 0 ? (
-            <div className="rail__empty">Keine Offers gefunden.</div>
+            <div className="rail__empty">{emptyText}</div>
           ) : (
             offers.map((o) => (
               <ContentCard
